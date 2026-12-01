@@ -1,0 +1,10 @@
+description: "Beats over time for Swift, exactly: a tempo on an exact rate, its meter's bars, and where the next beat lands."
+topics:
+  - primitives
+  - tempo
+  - music
+  - time
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
