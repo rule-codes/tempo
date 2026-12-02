@@ -1,7 +1,5 @@
 # tempo
 
-Private until the film packages are shown together.
-
 Use this package when things happen on beats and you must say exactly when: a film cut to music, a score laid on its bars. Start from `Tempo`, a `Rate` of beats in a unit of time and the `Tempo.Meter` that groups them into bars, and ask it when a beat starts, how many beats an instant is from zero, where the next beat lands and where the next bar starts. Instants are `Rational`s in the unit the rate is per; `Tempo.minute(_:)` counts in seconds. When you only need ticks at a rate, with no bars, use `Rate` from swift-rate.
 
 ## Laws
