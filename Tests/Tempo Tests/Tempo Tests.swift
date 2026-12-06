@@ -29,7 +29,7 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
     @Test
     func `an instant and a position are each other's inverse`() throws {
         let tempo = Tempo.minute(96)
-        try (-20...20).forEach { numerator in
+        for numerator in (-20...20) {
             let position = try Rational(numerator: Integer(numerator), denominator: 3)
             #expect(tempo.position(at: tempo.instant(at: position)) == position)
         }
@@ -41,7 +41,7 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
     @Test
     func `a landing is the first beat at or after an instant`() throws {
         let tempo = Tempo.minute(100)
-        (-8...8).forEach { beat in
+        for beat in (-8...8) {
             let start = tempo.instant(Integer(beat))
             #expect(tempo.landing(from: start) == start)
             #expect(tempo.landing(from: start + tempo.instant(1, over: 7)) == tempo.instant(Integer(beat + 1)))
@@ -53,7 +53,7 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
     func `a downbeat is the first bar's start at or after an instant, the bars counted from an origin`() throws {
         let tempo = Tempo.minute(100, meter: .triple)
         let origin = try #require(Rational("3/10"))
-        (-4...4).forEach { bar in
+        for bar in (-4...4) {
             let start = origin + tempo.instant(bars: Rational(bar))
             #expect(tempo.downbeat(from: start, origin: origin) == start)
             #expect(tempo.downbeat(from: start + tempo.instant(1, over: 7), origin: origin) == start + tempo.bar)
