@@ -1,6 +1,5 @@
 extension Tempo.Meter {
-    public enum Error: Swift.Error, Hashable, Sendable {
-        /// A bar of no beats.
+    @frozen public enum Error: Swift.Error, Hashable, Sendable {
         case empty
     }
 }
