@@ -1,5 +1,5 @@
 extension Tempo {
-    @frozen public struct Meter: Hashable, Sendable {
+    @frozen public struct Meter: Hashable {
         public let beats: Cardinal
 
         public init(_ beats: Cardinal) throws(Error) {

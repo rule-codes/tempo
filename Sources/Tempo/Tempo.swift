@@ -1,4 +1,4 @@
-@frozen public struct Tempo: Hashable, Sendable {
+@frozen public struct Tempo: Hashable {
     public var rate: Rate
 
     public var meter: Meter
