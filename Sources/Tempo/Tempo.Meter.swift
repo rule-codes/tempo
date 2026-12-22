@@ -20,7 +20,7 @@ extension Tempo.Meter {
         do throws(Error) {
             return try Self(count)
         } catch {
-            preconditionFailure("a bar of more than no beats is a meter")
+            preconditionFailure()
         }
     }
 }

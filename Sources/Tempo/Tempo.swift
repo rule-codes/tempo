@@ -18,7 +18,7 @@ extension Tempo {
         do throws(Rate.Error) {
             return try Self(minute: beats, meter: meter)
         } catch {
-            preconditionFailure("a tempo is more than no beats a minute")
+            preconditionFailure()
         }
     }
 }
@@ -42,7 +42,7 @@ extension Tempo {
         do throws(Rational.Error) {
             return origin + Rational(try (instant - origin).divided(by: bar).ceiling) * bar
         } catch {
-            preconditionFailure("a bar lasts longer than no time")
+            preconditionFailure()
         }
     }
 }
