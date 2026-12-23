@@ -3,20 +3,23 @@
 
     public var meter: Meter
 
-    public init(_ rate: Rate, meter: Meter = .common) {
+    public var beat: Note
+
+    public init(_ rate: Rate, meter: Meter = .common, beat: Note? = nil) {
         self.rate = rate
         self.meter = meter
+        self.beat = beat ?? meter.beat
     }
 }
 
 extension Tempo {
-    public init(minute beats: Integer, meter: Meter = .common) throws(Rate.Error) {
-        self.init(try Rate(beats, per: 60), meter: meter)
+    public init(minute beats: Integer, meter: Meter = .common, beat: Note? = nil) throws(Rate.Error) {
+        self.init(try Rate(beats, per: 60), meter: meter, beat: beat)
     }
 
-    public static func minute(_ beats: Integer, meter: Meter = .common) -> Self {
+    public static func minute(_ beats: Integer, meter: Meter = .common, beat: Note? = nil) -> Self {
         do throws(Rate.Error) {
-            return try Self(minute: beats, meter: meter)
+            return try Self(minute: beats, meter: meter, beat: beat)
         } catch {
             preconditionFailure()
         }
@@ -26,7 +29,17 @@ extension Tempo {
 extension Tempo {
     public var period: Rational { rate.period }
 
-    public var bar: Rational { Rational(Integer(Int(bitPattern: meter.beats))) * period }
+    public var bar: Rational { duration(meter.wholes) }
+
+    public func duration(of note: Note) -> Rational { duration(note.wholes) }
+
+    private func duration(_ wholes: Rational) -> Rational {
+        do throws(Rational.Error) {
+            return try wholes.divided(by: beat.wholes) * period
+        } catch {
+            preconditionFailure("a note is longer than nothing")
+        }
+    }
 
     public func instant(at position: Rational) -> Rational { rate.instant(at: position) }
 

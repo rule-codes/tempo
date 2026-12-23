@@ -30,3 +30,5 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Tempo` (struct)
 - `Tempo.Meter` (struct)
 - `Tempo.Meter.Error` (enum)
+- `Tempo.Note` (struct)
+- `Tempo.Note.Error` (enum)

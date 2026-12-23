@@ -63,3 +63,71 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
         #expect(tempo.downbeat(from: .zero) == .zero)
     }
 }
+
+extension `Tempo Tests` {
+    @Suite
+    struct `A note is an exact part of a whole note` {}
+}
+
+extension `Tempo Tests`.`A note is an exact part of a whole note` {
+    @Test
+    func `three triplet quarters are a half`() throws {
+        let triplet = try Tempo.Note.quarter.tuplet(3, in: 2)
+        #expect(triplet + triplet + triplet == .half)
+    }
+
+    @Test
+    func `a tuplet takes any ratio`() throws {
+        let quintuplet = try Tempo.Note.sixteenth.tuplet(5, in: 4)
+        #expect(quintuplet.wholes == (try Rational(numerator: 1, denominator: 20)))
+        #expect(try Tempo.Note.eighth.tuplet(2, in: 3) == Tempo.Note.eighth.dotted())
+        #expect(throws: Tempo.Note.Error.nonpositive) { try Tempo.Note.quarter.tuplet(0, in: 2) }
+        #expect(throws: Tempo.Note.Error.nonpositive) { try Tempo.Note.quarter.tuplet(3, in: 0) }
+    }
+
+    @Test
+    func `each dot adds half of what the dot before it added`() throws {
+        #expect(Tempo.Note.quarter.dotted(0) == .quarter)
+        #expect(Tempo.Note.quarter.dotted() == .quarter + .eighth)
+        #expect(Tempo.Note.quarter.dotted(2).wholes == Tempo.Note.quarter.wholes * (try Rational(numerator: 7, denominator: 4)))
+    }
+
+    @Test
+    func `a note is longer than nothing`() {
+        #expect(throws: Tempo.Note.Error.nonpositive) { try Tempo.Note(.zero) }
+        #expect(throws: Tempo.Note.Error.nonpositive) { try Tempo.Note(-1) }
+    }
+
+    @Test
+    func `bars are as long as their beats and compound beats divide in three`() throws {
+        let common = try Tempo.Meter.signature(4, over: .quarter)
+        let waltz = try Tempo.Meter.signature(3, over: .quarter)
+        let jig = try Tempo.Meter.signature(6, over: .eighth)
+        let five = try Tempo.Meter.signature(5, over: .eighth)
+        #expect(common == .common)
+        #expect(waltz == .triple)
+        #expect(jig == (try Tempo.Meter(2, of: .quarter.dotted())))
+        #expect([common, waltz, jig, five].map(\.beats) == [4, 3, 2, 5])
+        #expect([common, waltz, jig, five].map(\.compound) == [false, false, true, false])
+        #expect(common.wholes == 1)
+        #expect(waltz.wholes == (try Rational(numerator: 3, denominator: 4)))
+        #expect(jig.wholes == (try Rational(numerator: 3, denominator: 4)))
+        #expect(five.wholes == (try Rational(numerator: 5, denominator: 8)))
+        #expect(try Tempo.Meter.signature(3, over: .eighth).compound == false)
+        #expect(throws: Tempo.Meter.Error.empty) { try Tempo.Meter.signature(0, over: .quarter) }
+    }
+
+    @Test
+    func `a note lasts the same at a tempo in quarters and in dotted quarters`() throws {
+        let jig = try Tempo.Meter.signature(6, over: .eighth)
+        let dotted = Tempo.minute(80, meter: jig)
+        let quarters = Tempo.minute(120, meter: jig, beat: .quarter)
+        #expect(dotted.beat == .quarter.dotted())
+        for note in [Tempo.Note.eighth, .quarter, .half.dotted()] {
+            #expect(dotted.duration(of: note) == quarters.duration(of: note))
+        }
+        #expect(dotted.duration(of: .quarter) == (try Rational(numerator: 1, denominator: 2)))
+        #expect(dotted.bar == quarters.bar)
+        #expect(dotted.bar == dotted.instant(2))
+    }
+}
