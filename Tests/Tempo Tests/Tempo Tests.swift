@@ -93,6 +93,12 @@ extension `Tempo Tests`.`A note is an exact part of a whole note` {
     }
 
     @Test
+    func `a whole note is one whole`() throws {
+        #expect(Tempo.Note.whole == (try Tempo.Note(1)))
+        #expect(Tempo.Note.half + .half == .whole)
+    }
+
+    @Test
     func `a note is longer than nothing`() {
         #expect(throws: Tempo.Note.Error.nonpositive) { try Tempo.Note(.zero) }
         #expect(throws: Tempo.Note.Error.nonpositive) { try Tempo.Note(-1) }
