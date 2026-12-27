@@ -43,7 +43,11 @@ extension Tempo {
 
     public func instant(at position: Rational) -> Rational { rate.instant(at: position) }
 
-    public func instant(_ count: Integer, over parts: Integer = 1) -> Rational { rate.instant(count, over: parts) }
+    public func instant(_ count: Integer) -> Rational { rate.instant(count) }
+
+    public func instant(_ count: Integer, over parts: Integer) throws(Rational.Error) -> Rational {
+        try rate.instant(count, over: parts)
+    }
 
     public func position(at instant: Rational) -> Rational { rate.position(at: instant) }
 

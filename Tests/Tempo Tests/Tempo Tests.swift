@@ -34,8 +34,9 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
             #expect(tempo.position(at: tempo.instant(at: position)) == position)
         }
         #expect(tempo.instant(3) == tempo.instant(at: 3))
-        #expect(tempo.instant(1, over: 2) * 2 == tempo.period)
+        #expect(try tempo.instant(1, over: 2) * 2 == tempo.period)
         #expect(tempo.instant(bars: 2) == tempo.instant(8))
+        #expect(throws: Rational.Error.denominator) { try tempo.instant(1, over: 0) }
     }
 
     @Test
@@ -44,8 +45,8 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
         for beat in (-8...8) {
             let start = tempo.instant(Integer(beat))
             #expect(tempo.landing(from: start) == start)
-            #expect(tempo.landing(from: start + tempo.instant(1, over: 7)) == tempo.instant(Integer(beat + 1)))
-            #expect(tempo.landing(from: start - tempo.instant(1, over: 7)) == start)
+            #expect(try tempo.landing(from: start + tempo.instant(1, over: 7)) == tempo.instant(Integer(beat + 1)))
+            #expect(try tempo.landing(from: start - tempo.instant(1, over: 7)) == start)
         }
     }
 
@@ -56,8 +57,8 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
         for bar in (-4...4) {
             let start = origin + tempo.instant(bars: Rational(bar))
             #expect(tempo.downbeat(from: start, origin: origin) == start)
-            #expect(tempo.downbeat(from: start + tempo.instant(1, over: 7), origin: origin) == start + tempo.bar)
-            #expect(tempo.downbeat(from: start - tempo.instant(1, over: 7), origin: origin) == start)
+            #expect(try tempo.downbeat(from: start + tempo.instant(1, over: 7), origin: origin) == start + tempo.bar)
+            #expect(try tempo.downbeat(from: start - tempo.instant(1, over: 7), origin: origin) == start)
         }
         #expect(tempo.downbeat(from: tempo.instant(1)) == tempo.bar)
         #expect(tempo.downbeat(from: .zero) == .zero)

@@ -17,7 +17,10 @@
             }
             Self.record("Tempo.minute(_:meter:beat:)", expected: 13) { Benchmark.consume(Tempo.minute(96, meter: .triple)) }
             Self.record("Tempo.init(_:meter:beat:)", expected: 0) { Benchmark.consume(Tempo(rate, meter: .duple)) }
-            Self.record("Tempo.instant(_:over:)", expected: 21) { Benchmark.consume(tempo.instant(1, over: 3)) }
+            Self.record("Tempo.instant(_:)", expected: 0) { Benchmark.consume(tempo.instant(3)) }
+            Self.record("Tempo.instant(_:over:)", expected: 21) {
+                do { Benchmark.consume(try tempo.instant(1, over: 3)) } catch {}
+            }
             Self.record("Tempo.downbeat(from:origin:)", expected: 99) { Benchmark.consume(tempo.downbeat(from: instant, origin: .zero)) }
             Self.record("Tempo.instant(at:)", expected: 18) { Benchmark.consume(tempo.instant(at: position)) }
             Self.record("Tempo.instant(bars:)", expected: 33) { Benchmark.consume(tempo.instant(bars: position)) }
