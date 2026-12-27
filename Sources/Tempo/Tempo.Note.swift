@@ -10,27 +10,23 @@ extension Tempo {
 }
 
 extension Tempo.Note {
-    public static var whole: Self { Self.fraction(of: 1) }
+    public static var whole: Self { Self(positive: .one) }
 
-    public static var half: Self { Self.fraction(of: 2) }
+    public static var half: Self { Self(positive: .half) }
 
-    public static var quarter: Self { Self.fraction(of: 4) }
+    public static var quarter: Self { Self.half.halved }
 
-    public static var eighth: Self { Self.fraction(of: 8) }
+    public static var eighth: Self { Self.quarter.halved }
 
-    public static var sixteenth: Self { Self.fraction(of: 16) }
+    public static var sixteenth: Self { Self.eighth.halved }
 
-    private static func fraction(of parts: Integer) -> Self {
+    private var halved: Self { Self(positive: wholes * .half) }
+
+    internal init(positive wholes: Rational) { self.wholes = wholes }
+
+    internal func ratio(to other: Self) -> Rational {
         do throws(Rational.Error) {
-            return Self.positive(try Rational(numerator: 1, denominator: parts))
-        } catch {
-            preconditionFailure()
-        }
-    }
-
-    internal static func positive(_ wholes: Rational) -> Self {
-        do throws(Error) {
-            return try Self(wholes)
+            return try wholes.divided(by: other.wholes)
         } catch {
             preconditionFailure()
         }
@@ -38,27 +34,24 @@ extension Tempo.Note {
 }
 
 extension Tempo.Note {
-    public static func + (lhs: Self, rhs: Self) -> Self { Self.positive(lhs.wholes + rhs.wholes) }
+    public static func + (lhs: Self, rhs: Self) -> Self { Self(positive: lhs.wholes + rhs.wholes) }
 
-    public func dotted(_ dots: Cardinal = .one) -> Self {
-        do throws(Rational.Error) {
-            let last = try Rational.half.raised(to: Integer(Int(bitPattern: dots)))
-            return Self.positive(wholes * (Rational(2 as Integer) - last))
-        } catch {
-            preconditionFailure()
+    public func dotted(_ dots: UInt8 = 1) -> Self {
+        var (sum, added) = (wholes, wholes)
+        for _ in 0..<dots {
+            added *= .half
+            sum += added
         }
+        return Self(positive: sum)
     }
 
     public func tuplet(_ count: Cardinal, in space: Cardinal) throws(Error) -> Self {
-        guard count > .zero, space > .zero else { throw .nonpositive }
+        let ratio: Rational
         do throws(Rational.Error) {
-            let ratio = try Rational(
-                numerator: Integer(Int(bitPattern: space)),
-                denominator: Integer(Int(bitPattern: count))
-            )
-            return Self.positive(wholes * ratio)
+            ratio = try Rational(numerator: UInt(space), denominator: UInt(count))
         } catch {
-            preconditionFailure()
+            throw .nonpositive
         }
+        return try Self(wholes * ratio)
     }
 }

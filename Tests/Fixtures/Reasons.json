@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Tempo/Tempo.Note.swift ratio precondition",
+    "digest": "63383658c3639920-db11eccdc7ead98c",
+    "claim": "safe",
+    "reason": "Rational.divided(by:) throws only where the divisor is zero. other.wholes is above zero: Tempo.Note.init(_:) refuses the rest with its guard on polarity, and init(positive:) gets only halves, sums and products of values above zero, in Tempo.Note and Tempo.Meter.length, whose beats Tempo.Meter.init(_:of:) keeps above zero.",
+    "writer": 9897
+  },
+  {
+    "place": "Sources/Tempo/Tempo.Note.swift Tempo.Note.ratio unrun",
+    "digest": "9778c347387be6fe",
+    "claim": "unreachable",
+    "reason": "Rational.divided(by:) throws only where the divisor is zero, and the wholes of a Tempo.Note are above zero by the guard of Tempo.Note.init(_:) and by every call of init(positive:). The compiler asks for the catch of the typed throw.",
+    "writer": 9897
+  },
+  {
+    "place": "Sources/Tempo/Tempo.Note.swift Tempo.Note.ratio unrun",
+    "digest": "b47063a8c4c7ad41",
+    "claim": "unreachable",
+    "reason": "Rational.divided(by:) throws only where the divisor is zero, and the wholes of a Tempo.Note are above zero by the guard of Tempo.Note.init(_:) and by every call of init(positive:). The compiler asks for the catch of the typed throw.",
+    "writer": 9897
+  }
+]

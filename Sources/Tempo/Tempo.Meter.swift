@@ -14,28 +14,27 @@ extension Tempo {
 
 extension Tempo.Meter {
     public static func signature(_ count: Cardinal, over unit: Tempo.Note) throws(Error) -> Self {
-        let written = Int(bitPattern: count)
+        let written = UInt(count)
         guard written > 3, written.isMultiple(of: 3) else { return try Self(count, of: unit) }
-        return try Self(Cardinal(UInt(written / 3)), of: Tempo.Note.positive(unit.wholes * Rational(3 as Integer)))
+        return try Self(Cardinal(written / 3), of: unit + unit + unit)
     }
 
     public var compound: Bool { beat.wholes.numerator.exactly(Int.self)?.isMultiple(of: 3) == true }
 
-    public var wholes: Rational { Rational(Integer(Int(bitPattern: beats))) * beat.wholes }
+    public var wholes: Rational { length.wholes }
+
+    internal var length: Tempo.Note { Tempo.Note(positive: Rational(UInt(beats)) * beat.wholes) }
 }
 
 extension Tempo.Meter {
-    public static let common = Self.beats(4)
+    public static let common = Self(counting: 4)
 
-    public static let triple = Self.beats(3)
+    public static let triple = Self(counting: 3)
 
-    public static let duple = Self.beats(2)
+    public static let duple = Self(counting: 2)
 
-    private static func beats(_ count: Cardinal) -> Self {
-        do throws(Error) {
-            return try Self(count)
-        } catch {
-            preconditionFailure()
-        }
+    private init(counting quarters: Cardinal) {
+        self.beats = quarters
+        self.beat = .quarter
     }
 }

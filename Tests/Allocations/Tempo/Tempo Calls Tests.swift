@@ -6,7 +6,7 @@
     extension Allocations {
         @Test func `Tempo counts its calls`() throws {
             let rate = try Rate(2)
-            let tempo = Tempo.minute(120)
+            let tempo = try Tempo(minute: 120)
             let position = try Rational(numerator: 7, denominator: 3)
             let instant = try Rational(numerator: 5, denominator: 4)
             Self.record("Tempo.Meter.init(_:of:)", expected: 0) {
@@ -15,9 +15,8 @@
             Self.record("Tempo.init(minute:meter:beat:)", expected: 13) {
                 do { Benchmark.consume(try Tempo(minute: 96, meter: .triple)) } catch {}
             }
-            Self.record("Tempo.minute(_:meter:beat:)", expected: 13) { Benchmark.consume(Tempo.minute(96, meter: .triple)) }
             Self.record("Tempo.init(_:meter:beat:)", expected: 0) { Benchmark.consume(Tempo(rate, meter: .duple)) }
-            Self.record("Tempo.instant(_:)", expected: 0) { Benchmark.consume(tempo.instant(3)) }
+            Self.record("Tempo.instant(_:)", expected: 0) { Benchmark.consume(tempo.instant(1)) }
             Self.record("Tempo.instant(_:over:)", expected: 21) {
                 do { Benchmark.consume(try tempo.instant(1, over: 3)) } catch {}
             }

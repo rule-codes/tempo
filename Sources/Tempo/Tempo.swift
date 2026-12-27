@@ -16,30 +16,14 @@ extension Tempo {
     public init(minute beats: Integer, meter: Meter = .common, beat: Note? = nil) throws(Rate.Error) {
         self.init(try Rate(beats, per: 60), meter: meter, beat: beat)
     }
-
-    public static func minute(_ beats: Integer, meter: Meter = .common, beat: Note? = nil) -> Self {
-        do throws(Rate.Error) {
-            return try Self(minute: beats, meter: meter, beat: beat)
-        } catch {
-            preconditionFailure()
-        }
-    }
 }
 
 extension Tempo {
     public var period: Rational { rate.period }
 
-    public var bar: Rational { duration(meter.wholes) }
+    public var bar: Rational { duration(of: meter.length) }
 
-    public func duration(of note: Note) -> Rational { duration(note.wholes) }
-
-    private func duration(_ wholes: Rational) -> Rational {
-        do throws(Rational.Error) {
-            return try wholes.divided(by: beat.wholes) * period
-        } catch {
-            preconditionFailure("a note is longer than nothing")
-        }
-    }
+    public func duration(of note: Note) -> Rational { note.ratio(to: beat) * period }
 
     public func instant(at position: Rational) -> Rational { rate.instant(at: position) }
 
@@ -56,10 +40,7 @@ extension Tempo {
     public func instant(bars position: Rational) -> Rational { position * bar }
 
     public func downbeat(from instant: Rational, origin: Rational = .zero) -> Rational {
-        do throws(Rational.Error) {
-            return origin + Rational(try (instant - origin).divided(by: bar).ceiling) * bar
-        } catch {
-            preconditionFailure()
-        }
+        let bars = position(at: instant - origin) * beat.ratio(to: meter.length)
+        return origin + Rational(bars.ceiling) * bar
     }
 }

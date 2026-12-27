@@ -11,11 +11,11 @@ extension `Tempo Tests` {
 extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zero` {
     @Test
     func `beats a minute are beats a sixtieth of a second`() throws {
-        let tempo = Tempo.minute(120)
+        let tempo = try Tempo(minute: 120)
         #expect(tempo.rate == (try Rate(2)))
         #expect(tempo.period == (try Rational(numerator: 1, denominator: 2)))
         #expect(tempo.bar == 2)
-        #expect(Tempo.minute(72, meter: .triple).bar == (try Rational(numerator: 5, denominator: 2)))
+        #expect(try Tempo(minute: 72, meter: .triple).bar == (try Rational(numerator: 5, denominator: 2)))
         #expect(throws: Rate.Error.nonpositive) { try Tempo(minute: 0) }
     }
 
@@ -28,7 +28,7 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
 
     @Test
     func `an instant and a position are each other's inverse`() throws {
-        let tempo = Tempo.minute(96)
+        let tempo = try Tempo(minute: 96)
         for numerator in (-20...20) {
             let position = try Rational(numerator: Integer(numerator), denominator: 3)
             #expect(tempo.position(at: tempo.instant(at: position)) == position)
@@ -41,7 +41,7 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
 
     @Test
     func `a landing is the first beat at or after an instant`() throws {
-        let tempo = Tempo.minute(100)
+        let tempo = try Tempo(minute: 100)
         for beat in (-8...8) {
             let start = tempo.instant(Integer(beat))
             #expect(tempo.landing(from: start) == start)
@@ -52,7 +52,7 @@ extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zer
 
     @Test
     func `a downbeat is the first bar's start at or after an instant, the bars counted from an origin`() throws {
-        let tempo = Tempo.minute(100, meter: .triple)
+        let tempo = try Tempo(minute: 100, meter: .triple)
         let origin = try #require(Rational("3/10"))
         for bar in (-4...4) {
             let start = origin + tempo.instant(bars: Rational(bar))
@@ -127,8 +127,8 @@ extension `Tempo Tests`.`A note is an exact part of a whole note` {
     @Test
     func `a note lasts the same at a tempo in quarters and in dotted quarters`() throws {
         let jig = try Tempo.Meter.signature(6, over: .eighth)
-        let dotted = Tempo.minute(80, meter: jig)
-        let quarters = Tempo.minute(120, meter: jig, beat: .quarter)
+        let dotted = try Tempo(minute: 80, meter: jig)
+        let quarters = try Tempo(minute: 120, meter: jig, beat: .quarter)
         #expect(dotted.beat == .quarter.dotted())
         for note in [Tempo.Note.eighth, .quarter, .half.dotted()] {
             #expect(dotted.duration(of: note) == quarters.duration(of: note))
@@ -136,5 +136,47 @@ extension `Tempo Tests`.`A note is an exact part of a whole note` {
         #expect(dotted.duration(of: .quarter) == (try Rational(numerator: 1, denominator: 2)))
         #expect(dotted.bar == quarters.bar)
         #expect(dotted.bar == dotted.instant(2))
+    }
+}
+
+extension `Tempo Tests`.`A tempo lays beats and bars end to end from instant zero` {
+    @Test
+    func `parts below zero count backwards, and no tempo is below zero`() throws {
+        let tempo = try Tempo(minute: 120)
+        #expect(try tempo.instant(1, over: -2) == tempo.instant(-1, over: 2))
+        #expect(throws: Rate.Error.nonpositive) { try Tempo(minute: -1) }
+    }
+
+    @Test
+    func `a meter of more beats than a signed integer holds is as long as its beats`() throws {
+        let beats = try #require(Rational("18446744073709551615"))
+        let meter = try Tempo.Meter(.max)
+        #expect(meter.wholes == beats * Tempo.Note.quarter.wholes)
+        let tempo = Tempo(try Rate(1), meter: meter)
+        #expect(tempo.bar == beats)
+        #expect(tempo.downbeat(from: 1) == beats)
+        #expect(tempo.downbeat(from: -1) == 0)
+        #expect(try Tempo.Meter.signature(.max, over: .eighth) == Tempo.Meter(Cardinal(UInt.max / 3), of: .quarter.dotted()))
+    }
+}
+
+extension `Tempo Tests`.`A note is an exact part of a whole note` {
+    @Test
+    func `the named notes halve from the whole`() throws {
+        let parts: [(Tempo.Note, Int)] = [(.whole, 1), (.half, 2), (.quarter, 4), (.eighth, 8), (.sixteenth, 16)]
+        for (note, part) in parts { #expect(try note.wholes == Rational(numerator: 1, denominator: part)) }
+    }
+
+    @Test
+    func `any number of dots stays below twice the note`() throws {
+        let most = Tempo.Note.whole.dotted(.max).wholes
+        #expect(try 2 - most == Rational.half.raised(to: 255))
+    }
+
+    @Test
+    func `a tuplet counts past a signed integer`() throws {
+        let tiny = try Tempo.Note.whole.tuplet(.max, in: 1)
+        #expect(tiny.wholes * (try #require(Rational("18446744073709551615"))) == 1)
+        #expect(try Tempo.Note.whole.tuplet(.max, in: .max) == .whole)
     }
 }
