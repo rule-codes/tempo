@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/Tempo/Tempo.Note.swift ratio precondition",
-    "digest": "63383658c3639920-db11eccdc7ead98c",
+    "digest": "17202e0f40a7f8a9-8bb7c180bed69290",
     "claim": "safe",
     "reason": "Rational.divided(by:) throws only where the divisor is zero. other.wholes is above zero: Tempo.Note.init(_:) refuses the rest with its guard on polarity, and init(positive:) gets only halves, sums and products of values above zero, in Tempo.Note and Tempo.Meter.length, whose beats Tempo.Meter.init(_:of:) keeps above zero.",
     "writer": 9897
